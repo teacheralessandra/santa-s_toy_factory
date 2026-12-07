@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SANTA'S TOY FACTORY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="mode-menu">
+    <!-- Full-screen factory background -->
+    <img src="background.png" alt="Santa's Toy Factory" class="bg-image" draggable="false">
+    <div class="bg-vignette" aria-hidden="true"></div>
+
+    <!-- Jingle Freeze Disco Spotlights & Christmas Disco Ball (hidden outside Game 5) -->
+    <div id="disco-overlay" class="disco-overlay hidden" aria-hidden="true">
+      <div class="disco-beam beam-1"></div>
+      <div class="disco-beam beam-2"></div>
+      <div class="disco-beam beam-3"></div>
+      <div class="disco-beam beam-4"></div>
+      <div class="disco-ball-rig">
+        <div class="disco-cord"></div>
+        <div class="disco-ball">
+          <div class="disco-shine"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Soft falling snowflakes (pointer-events: none) -->
+    <canvas id="snow-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top HUD: Home (top-left), Center dynamic HUD, Mute toggle (top-right) -->
+    <header id="top-hud" class="top-hud">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn home-btn hidden" type="button" aria-label="Home">
+          <span class="btn-icon" aria-hidden="true">🏠</span>
+          <span class="btn-label">HOME</span>
+        </button>
+      </div>
+      <div id="hud-center" class="hud-center"></div>
+      <div class="hud-right">
+        <button id="btn-mute" class="hud-btn mute-btn" type="button" aria-label="Toggle Sound" title="Audio On / Off">
+          <span id="mute-icon" class="btn-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Side Characters: Santa (bottom-left) & Elf (bottom-right) -->
+    <div id="side-characters" class="side-characters">
+      <!-- Santa -->
+      <div id="santa-wrap" class="char-wrap char-santa">
+        <div id="santa-bubble" class="speech-bubble bubble-santa hidden" role="status" aria-live="polite"></div>
+        <div class="char-stage">
+          <div class="floor-shadow shadow-santa" aria-hidden="true"></div>
+          <img id="santa-img" src="santa.png" alt="Santa Claus" class="char-img breathe" draggable="false">
+        </div>
+      </div>
+
+      <!-- Elf -->
+      <div id="elf-wrap" class="char-wrap char-elf">
+        <div id="elf-bubble" class="speech-bubble bubble-elf hidden" role="status" aria-live="polite"></div>
+        <div class="char-stage">
+          <div class="floor-shadow shadow-elf" aria-hidden="true"></div>
+          <img id="elf-img" src="elf.png" alt="Christmas Elf" class="char-img breathe" draggable="false">
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Center Stage (Menu or active Minigame) -->
+    <main id="stage-center" class="stage-center"></main>
+
+    <!-- Flying toy animation layer for Magic Shadows -->
+    <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
+
+    <!-- FREEZE Icy Frame Overlay for Jingle Freeze! -->
+    <div id="freeze-overlay" class="freeze-overlay hidden" aria-hidden="true">
+      <div class="ice-frame"></div>
+      <div class="freeze-banner">FREEZE!</div>
+    </div>
+
+    <!-- Golden Confetti Canvas (pointer-events: none) -->
+    <canvas id="confetti-canvas" class="fx-canvas confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Grand Victory Celebration Modal (8 Stars / Memory Complete) -->
+    <div id="victory-modal" class="victory-modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="victory-card">
+        <div class="trophy-glow" aria-hidden="true"></div>
+        <div class="trophy-cup" aria-hidden="true">🏆</div>
+        <h2 id="victory-title" class="victory-title">FANTASTIC!</h2>
+        <p id="victory-subtitle" class="victory-subtitle">YOU WON THE GOLDEN CUP!</p>
+        <div class="victory-stars" aria-hidden="true">
+          <img src="star.png" alt="" class="v-star">
+          <img src="star.png" alt="" class="v-star v-star-big">
+          <img src="star.png" alt="" class="v-star">
+        </div>
+        <div class="victory-actions">
+          <button id="btn-play-again" class="action-btn btn-green" type="button">PLAY AGAIN!</button>
+          <button id="btn-victory-home" class="action-btn btn-red" type="button">HOME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="christmas-bg-audio" src="christmas-bg.mp3" autoplay loop preload="auto" playsinline></audio>
+
+  <script src="audio.js"></script>
+  <script src="characters.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
