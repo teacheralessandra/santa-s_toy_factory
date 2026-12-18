@@ -117,7 +117,7 @@ html, body {
   position: relative;
   z-index: 30;
   display: grid;
-  grid-template-columns: minmax(110px, 16vw) 1fr minmax(70px, 16vw);
+  grid-template-columns: minmax(110px, 16vw) 1fr minmax(110px, 16vw);
   align-items: center;
   padding: clamp(8px, 1.4vh, 16px) clamp(12px, 1.8vw, 24px);
   height: clamp(64px, 10.5vh, 92px);
@@ -133,7 +133,10 @@ html, body {
 
 .hud-left { justify-content: flex-start; }
 .hud-center { justify-content: center; pointer-events: none; }
-.hud-right { justify-content: flex-end; }
+.hud-right {
+  justify-content: flex-end;
+  gap: clamp(8px, 1vw, 14px);
+}
 
 .hud-btn {
   display: inline-flex;
@@ -167,12 +170,28 @@ html, body {
   font-size: clamp(14px, 1.9vh, 22px);
 }
 
-.mute-btn {
-  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+.mute-btn,
+.fullscreen-btn {
   width: clamp(46px, 6.2vh, 58px);
   height: clamp(46px, 6.2vh, 58px);
   justify-content: center;
   font-size: clamp(18px, 2.6vh, 26px);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.mute-btn {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+}
+
+.fullscreen-btn {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  font-size: clamp(20px, 2.9vh, 28px);
+}
+
+.fullscreen-btn.is-fullscreen {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), 0 0 16px rgba(255, 234, 122, 0.72);
 }
 
 .hud-badge {
@@ -1148,7 +1167,8 @@ html, body {
   color: #5c280b;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  line-height: 1;
+  line-height: 1.08;
+  text-align: center;
 }
 
 @keyframes elasticPop {
@@ -1432,6 +1452,8 @@ html, body {
   color: #7c1810;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  line-height: 1.08;
+  text-align: center;
 }
 
 .mem-card.matched .mem-front {
@@ -1499,6 +1521,8 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36);
   animation: bubblePop 0.3s ease;
 }
@@ -2336,10 +2360,17 @@ html, body {
     font-size: 13px;
     gap: 5px;
   }
-  .mute-btn {
+  .hud-right {
+    gap: 6px;
+  }
+  .mute-btn,
+  .fullscreen-btn {
     width: 42px;
     height: 42px;
     font-size: 18px;
+  }
+  .fullscreen-btn {
+    font-size: 20px;
   }
   .hud-badge {
     font-size: clamp(12px, 3.6vw, 16px);
@@ -2481,6 +2512,7 @@ html, body {
   .learn-tile-name {
     margin-top: 0;
     font-size: clamp(11px, 3.3vw, 14px);
+    text-align: left;
   }
 
   /* Game 2 (Find the Toy): compact 8-star bar + 3 big readable cards */
@@ -2597,10 +2629,17 @@ html, body {
     padding: 5px 12px;
     font-size: 13px;
   }
-  .mute-btn {
+  .hud-right {
+    gap: 6px;
+  }
+  .mute-btn,
+  .fullscreen-btn {
     width: 38px;
     height: 38px;
     font-size: 16px;
+  }
+  .fullscreen-btn {
+    font-size: 18px;
   }
   .stage-center {
     padding: 0 clamp(88px, 13.5vw, 132px) 6px;
