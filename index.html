@@ -32,7 +32,7 @@
     <!-- Soft falling snowflakes (pointer-events: none) -->
     <canvas id="snow-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
-    <!-- Top HUD: Home (top-left), Center dynamic HUD, Mute toggle (top-right) -->
+    <!-- Top HUD: Home (top-left), Center dynamic HUD, Fullscreen & Mute toggles (top-right) -->
     <header id="top-hud" class="top-hud">
       <div class="hud-left">
         <button id="btn-home" class="hud-btn home-btn hidden" type="button" aria-label="Home">
@@ -42,6 +42,9 @@
       </div>
       <div id="hud-center" class="hud-center"></div>
       <div class="hud-right">
+        <button id="btn-fullscreen" class="hud-btn fullscreen-btn" type="button" aria-label="Enter Fullscreen" aria-pressed="false" title="Schermo intero">
+          <span id="fullscreen-icon" class="btn-icon" aria-hidden="true">⛶</span>
+        </button>
         <button id="btn-mute" class="hud-btn mute-btn" type="button" aria-label="Toggle Sound" title="Audio On / Off">
           <span id="mute-icon" class="btn-icon" aria-hidden="true">🔊</span>
         </button>
