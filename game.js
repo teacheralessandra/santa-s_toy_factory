@@ -10,16 +10,16 @@
      1. GAME DATA (EXCLUSIVELY THE 13 UPLOADED PNG IMAGES)
      ------------------------------------------------------------------------ */
   const TOYS = [
-    { id: 'tree',     word: 'TREE',     article: 'a tree',     img: 'tree.png' },
-    { id: 'star',     word: 'STAR',     article: 'a star',     img: 'star.png' },
-    { id: 'bell',     word: 'BELL',     article: 'a bell',     img: 'bell.png' },
-    { id: 'gift',     word: 'GIFT',     article: 'a gift',     img: 'gift.png' },
-    { id: 'snowman',  word: 'SNOWMAN',  article: 'a snowman',  img: 'snowman.png' },
-    { id: 'reindeer', word: 'REINDEER', article: 'a reindeer', img: 'reindeer.png' },
-    { id: 'sock',     word: 'SOCK',     article: 'a sock',     img: 'sock.png' },
-    { id: 'candy',    word: 'CANDY',    article: 'a candy',    img: 'candy.png' },
-    { id: 'hat',      word: 'HAT',      article: 'a hat',      img: 'hat.png' },
-    { id: 'sleigh',   word: 'SLEIGH',   article: 'a sleigh',   img: 'sleigh.png' }
+    { id: 'tree',     word: 'CHRISTMAS TREE', article: 'a Christmas tree', img: 'tree.png',     audioKey: 'christmas-tree' },
+    { id: 'star',     word: 'STAR',           article: 'a star',           img: 'star.png' },
+    { id: 'bell',     word: 'BELL',           article: 'a bell',           img: 'bell.png' },
+    { id: 'gift',     word: 'GIFT',           article: 'a gift',           img: 'gift.png' },
+    { id: 'snowman',  word: 'SNOWMAN',        article: 'a snowman',        img: 'snowman.png' },
+    { id: 'reindeer', word: 'REINDEER',       article: 'a reindeer',       img: 'reindeer.png' },
+    { id: 'sock',     word: 'SOCK',           article: 'a sock',           img: 'sock.png' },
+    { id: 'candy',    word: 'CANDY CANE',     article: 'a candy cane',     img: 'candy.png',    audioKey: 'candy-cane' },
+    { id: 'hat',      word: 'HAT',            article: 'a hat',            img: 'hat.png' },
+    { id: 'sleigh',   word: 'SLEIGH',         article: 'a sleigh',         img: 'sleigh.png' }
   ];
 
   const PRAISES = ['Super!', 'Great!', 'Well done!', 'Fantastic!'];
@@ -41,6 +41,8 @@
   const stageCenter = document.getElementById('stage-center');
   const hudCenter = document.getElementById('hud-center');
   const btnHome = document.getElementById('btn-home');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const fullscreenIcon = document.getElementById('fullscreen-icon');
   const btnMute = document.getElementById('btn-mute');
   const muteIcon = document.getElementById('mute-icon');
 
@@ -98,8 +100,13 @@
   }
 
   function spokenToyWord(toy) {
-    // Always lowercase, single word without article (e.g. "hat")
+    // Always lowercase, toy name without article (e.g. "hat", "christmas tree", "candy cane")
     return toy.word.toLowerCase();
+  }
+
+  function toyMp3Key(toy) {
+    // Uses dedicated audioKey when full toy name differs from legacy id/filename
+    return toy.audioKey || toy.id;
   }
 
   function randomPraise() {
@@ -477,6 +484,88 @@
     }
     muteIcon.textContent = state.muted ? '🔇' : '🔊';
   });
+
+  // Fullscreen toggle (standard + Safari/WebKit + legacy prefixes, touch & LIM friendly)
+  function isFullscreenActive() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function isFullscreenSupported() {
+    const root = document.documentElement;
+    return !!(
+      root &&
+      (root.requestFullscreen ||
+        root.webkitRequestFullscreen ||
+        root.mozRequestFullScreen ||
+        root.msRequestFullscreen)
+    );
+  }
+
+  function syncFullscreenUI() {
+    if (!btnFullscreen) return;
+    const active = isFullscreenActive();
+    btnFullscreen.classList.toggle('is-fullscreen', active);
+    btnFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btnFullscreen.setAttribute('aria-label', active ? 'Exit Fullscreen' : 'Enter Fullscreen');
+    btnFullscreen.title = active ? 'Esci da schermo intero' : 'Schermo intero';
+    if (fullscreenIcon) {
+      fullscreenIcon.textContent = '⛶';
+    }
+    // Keep snow & confetti canvases synced to the new viewport on LIM / tablets
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+  }
+
+  function toggleFullscreen() {
+    const root = document.documentElement;
+    try {
+      if (!isFullscreenActive()) {
+        const req =
+          root.requestFullscreen ||
+          root.webkitRequestFullscreen ||
+          root.mozRequestFullScreen ||
+          root.msRequestFullscreen;
+        if (req) {
+          const result = req.call(root);
+          if (result && typeof result.catch === 'function') {
+            result.catch(() => {});
+          }
+        }
+      } else {
+        const exit =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (exit) {
+          const result = exit.call(document);
+          if (result && typeof result.catch === 'function') {
+            result.catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (btnFullscreen) {
+    if (!isFullscreenSupported()) {
+      btnFullscreen.classList.add('hidden');
+    } else {
+      btnFullscreen.addEventListener('click', () => {
+        window.SoundEngine.ensureContext();
+        window.SoundEngine.playPop();
+        toggleFullscreen();
+      });
+      ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+        document.addEventListener(evt, syncFullscreenUI);
+      });
+      syncFullscreenUI();
+    }
+  }
 
   /* ------------------------------------------------------------------------
      10. MAIN MENU ("SANTA'S TOY FACTORY" — 18 FESTIVE 3D GIFT BOXES!)
@@ -936,9 +1025,9 @@
     function askTarget() {
       if (!targetToy || state.sessionId !== mySession) return;
       state.pinnedSantaText = `FIND THE ${targetToy.word}!`;
-      window.speakAs('santa', `find the... ${targetToy.word.toLowerCase()}.`, {
+      window.speakAs('santa', `find the ${spokenToyWord(targetToy)}!`, {
         bubbleText: `FIND THE ${targetToy.word}!`,
-        mp3: `santa-find-${targetToy.id}.mp3`
+        mp3: `santa-find-${toyMp3Key(targetToy)}.mp3`
       });
     }
 
@@ -991,9 +1080,9 @@
               { who: 'elf', text: praise, bubbleText: praise.toUpperCase(), pauseAfter: 140 },
               {
                 who: 'santa',
-                text: `it is ${targetToy.article}.`,
+                text: `it is ${targetToy.article}!`,
                 bubbleText: `IT IS ${targetToy.article.toUpperCase()}!`,
-                mp3: `santa-is-${targetToy.id}.mp3`,
+                mp3: `santa-is-${toyMp3Key(targetToy)}.mp3`,
                 pauseAfter: 350
               }
             ]);
@@ -1032,9 +1121,9 @@
               },
               {
                 who: 'santa',
-                text: `find the ${targetToy.word.toLowerCase()}.`,
+                text: `find the ${spokenToyWord(targetToy)}!`,
                 bubbleText: `FIND THE ${targetToy.word}!`,
-                mp3: `santa-find-${targetToy.id}.mp3`
+                mp3: `santa-find-${toyMp3Key(targetToy)}.mp3`
               }
             ]);
           }
@@ -1056,11 +1145,16 @@
     const mySession = state.sessionId;
     btnHome.classList.remove('hidden');
 
-    // Freshly pick 6 random toys and Fisher-Yates shuffle the 12-card deck
-    // Guaranteeing every new game / Play Again produces a brand-new layout!
+    // Always include Christmas tree & candy cane, plus 4 random toys from the remaining 8
+    // Fisher-Yates shuffle the 12-card deck so every new game / Play Again has a fresh layout!
+    const TOTAL_PAIRS = 6;
+    const REQUIRED_MEMORY_IDS = ['tree', 'candy'];
+    const requiredToys = TOYS.filter(t => REQUIRED_MEMORY_IDS.includes(t.id));
+    const optionalToys = TOYS.filter(t => !REQUIRED_MEMORY_IDS.includes(t.id));
     let deck = [];
     for (let attempt = 0; attempt < 6; attempt++) {
-      const picked = fisherYatesShuffle(TOYS).slice(0, 6);
+      const extraToys = fisherYatesShuffle(optionalToys).slice(0, TOTAL_PAIRS - requiredToys.length);
+      const picked = [...requiredToys, ...extraToys];
       deck = fisherYatesShuffle([...picked, ...picked]);
       const sig = deck.map(t => t.id).join(',');
       if (sig !== state.lastMemoryOrder) {
@@ -1079,7 +1173,7 @@
     };
 
     function updatePairsBadge() {
-      hudCenter.innerHTML = `<div class="hud-badge">MEMORY: ${matchedPairs} / 6</div>`;
+      hudCenter.innerHTML = `<div class="hud-badge">MEMORY: ${matchedPairs} / ${TOTAL_PAIRS}</div>`;
     }
     updatePairsBadge();
 
@@ -1166,7 +1260,7 @@
             ]).then(() => {
               if (state.sessionId !== mySession) return;
               boardLocked = false;
-              if (matchedPairs >= 6) {
+              if (matchedPairs >= TOTAL_PAIRS) {
                 showVictoryModal(
                   'ALL PAIRS FOUND!',
                   'MEMORY CHAMPION!',
@@ -1355,9 +1449,9 @@
               { who: 'elf', text: praise.toLowerCase(), bubbleText: praise.toUpperCase(), pauseAfter: 140 },
               {
                 who: 'santa',
-                text: `it is ${targetToy.article}.`,
+                text: `it is ${targetToy.article}!`,
                 bubbleText: `IT IS ${targetToy.article.toUpperCase()}!`,
-                mp3: `santa-is-${targetToy.id}.mp3`,
+                mp3: `santa-is-${toyMp3Key(targetToy)}.mp3`,
                 pauseAfter: 420
               }
             ]);
