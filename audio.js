@@ -848,6 +848,7 @@
       this.voiceAudioEl.preload = 'auto';
       this.voiceAudioEl.playsInline = true;
       this.voiceAudioUnlocked = false;
+      this.missingMp3s = new Set();
       this.onSpeechStart = null; // callback(character, displayText)
       this.onSpeechEnd = null;   // callback(character)
 
@@ -1095,7 +1096,20 @@
     _resolveSantaMp3(text, explicitMp3) {
       if (explicitMp3) return explicitMp3;
       const t = String(text || '').trim().toLowerCase();
-      const toys = ['tree', 'star', 'bell', 'gift', 'snowman', 'reindeer', 'sock', 'candy', 'hat', 'sleigh'];
+      const toyMatchers = [
+        { key: 'christmas-tree', pattern: 'christmas\\s+tree' },
+        { key: 'candy-cane',     pattern: 'candy\\s+cane' },
+        { key: 'tree',           pattern: 'tree' },
+        { key: 'star',           pattern: 'star' },
+        { key: 'bell',           pattern: 'bell' },
+        { key: 'gift',           pattern: 'gift' },
+        { key: 'snowman',        pattern: 'snowman' },
+        { key: 'reindeer',       pattern: 'reindeer' },
+        { key: 'sock',           pattern: 'sock' },
+        { key: 'candy',          pattern: 'candy' },
+        { key: 'hat',            pattern: 'hat' },
+        { key: 'sleigh',         pattern: 'sleigh' }
+      ];
 
       if (t.includes('welcome to my toy factory') || (t.includes('merry christmas') && t.includes("let's play"))) return 'santa-welcome.mp3';
       if (t.includes('tap a toy')) return 'santa-tap-toy.mp3';
@@ -1104,11 +1118,11 @@
       if (t.includes('found all the toys')) return 'santa-win-memory.mp3';
       if (t.includes('merry christmas champion')) return 'santa-win-shadows.mp3';
 
-      for (const toy of toys) {
-        const findRe = new RegExp(`find the[.\\s]+${toy}\\b`);
-        if (findRe.test(t)) return `santa-find-${toy}.mp3`;
-        const isRe = new RegExp(`it is a\\s+${toy}\\b`);
-        if (isRe.test(t)) return `santa-is-${toy}.mp3`;
+      for (const toy of toyMatchers) {
+        const findRe = new RegExp(`find the[.\\s]+${toy.pattern}\\b`);
+        if (findRe.test(t)) return `santa-find-${toy.key}.mp3`;
+        const isRe = new RegExp(`it(?:'s|\\s+is) a\\s+${toy.pattern}\\b`);
+        if (isRe.test(t)) return `santa-is-${toy.key}.mp3`;
       }
       return null;
     }
@@ -1287,7 +1301,7 @@
           }
 
           // Try local MP3 first when resolved (reuses blessed voiceAudioEl for iOS Safari / Android!)
-          if (resolvedMp3 && !this.muted) {
+          if (resolvedMp3 && !this.muted && !this.missingMp3s.has(resolvedMp3)) {
             this.voiceAudioUnlocked = true;
             let settled = false;
             let visualStarted = false;
@@ -1359,6 +1373,7 @@
             };
 
             audio.onerror = () => {
+              this.missingMp3s.add(resolvedMp3);
               fallbackFromMp3(false);
             };
 
@@ -1376,6 +1391,9 @@
                 notifyStart();
               }).catch(err => {
                 const isAutoplayBlock = err && err.name === 'NotAllowedError';
+                if (!isAutoplayBlock && err && err.name === 'NotSupportedError') {
+                  this.missingMp3s.add(resolvedMp3);
+                }
                 fallbackFromMp3(isAutoplayBlock);
               });
             } else {
